@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StayAware Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfeff',
+              100: '#cffafe',
+              200: '#a5f3fc',
+              300: '#67e8f9',
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+              800: '#155e75',
+              900: '#164e63',
+ },
+            surface: {
+              50: '#18181b',
+              100: '#1c1c20',
+              200: '#232329',
+              300: '#2a2a32',
+              400: '#35353f',
+              500: '#4a4a57',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #09090b; color: #fafafa; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 40%, #0891b2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card-glow {
+      position: relative;
+      overflow: hidden;
+    }
+    .card-glow::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(6,182,212,0.06) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+ z-index: 0;
+    }
+    .card-glow:hover::before { opacity: 1; }
+
+    .animate-pulse-slow { animation: pulse-ring 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .chart-line { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw-line 1.5s ease-out forwards; }
+    @keyframes draw-line { to { stroke-dashoffset: 0; } }
+
+    .fade-in { animation: fadeIn 0.5s ease-out forwards; opacity: 0; }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .toast {
+      animation: slide-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+                 slide-out 0.4s cubic-bezier(0.16, 1, 0.3, 1) 3s forwards;
+    }
+    @keyframes slide-in {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slide-out {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(120%); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+ <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-6 right-6 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 transform -translate-x-full lg:translate-x-0 lg:static lg:block border-r border-white/5 bg-[#0e0e10] transition-transform duration-300 ease-out flex flex-col">
+      <div class="p-6 flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center">
+          <i data-lucide="wifi" class="w-4 h-4 text-white"></i>
+        </div>
+        <span class="text-lg font-bold tracking-tight text-white">StayAware</span>
+      </div>
+
+      <nav class="flex-1 px-4 space-y-1">
+        <a href="#dashboard" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-500/10 text-brand-300 text-sm font-medium border border-brand-500/10">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          Dashboard
+        </a>
+        <a href="#properties-section" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 text-sm font-medium transition-colors">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          Properties
+        </a>
+        <a href="#alerts-section" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 text-sm font-medium transition-colors">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          Alerts <span class="ml-auto px-1.5 py-0.5 rounded-md bg-red-500/10 text-red-400 text-[10px] font-bold border border-red-500/20">2</span>
+        </a>
+        <a href="#reports-section" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 text-sm font-medium transition-colors">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          Reports
+        </a>
+        <a href="#settings-section" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 text-sm font-medium transition-colors">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          Settings
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-white/5">
+        <div class="flex items-center gap-3 px-3 py-2">
+          <div class="w-8 h-8 rounded-full bg-surface-300 flex items-center justify-center text-xs font-bold text-white">JD</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-white truncate">John Doe</p>
+            <p class="text-xs text-zinc-500 truncate">Pro Plan</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile overlay -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-sm" onclick="toggleSidebar()"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 bg-[#09090b] relative">
+      <!-- Top Header -->
+      <header class="h-16 flex items-center justify-between px-4 lg:px-8 border-b border-white/5 bg-[#09090b]/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="flex items-center gap-4">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/5 transition-colors" aria-label="Open menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <h1 class="text-base font-semibold text-white hidden sm:block">Dashboard</h1>
+        </div>
+
+        <div class="flex items-center gap-3 lg:gap-5">
+          <div class="hidden md:flex items-center bg-surface-100 border border-white/5 rounded-xl px-3 py-2 focus-within:border-brand-500/30 transition-colors">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 mr-2"></i>
+            <input type="text" placeholder="Search properties..." class="bg-transparent border-none outline-none text-sm text-white placeholder-zinc-600 w-48">
+          </div>
+          <button class="relative p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/5 transition-colors">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 border-2 border-[#09090b]"></span>
+          </button>
+          <button onclick="refreshDashboard()" class="p-2 text-zinc-400 hover:text-brand-400 rounded-lg hover:bg-white/5 transition-colors" title="Refresh Data">
+            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Dashboard -->
+      <div id="dashboard" class="flex-1 overflow-y-auto p-4 lg:p-8 scroll-smooth">
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div class="card-glow p-5 rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm">
+            <div class="flex items-center justify-between mb-3">
+              <p class="text-xs font-medium text-zinc-500 uppercase tracking-wider">Total Properties</p>
+              <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center">
+                <i data-lucide="home" class="w-4 h-4 text-brand-400"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-bold text-white" id="stat-total">—</p>
+          </div>
+          <div class="card-glow p-5 rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm">
+            <div class="flex items-center justify-between mb-3">
+              <p class="text-xs font-medium text-zinc-500 uppercase tracking-wider">Online</p>
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                <i data-lucide="wifi" class="w-4 h-4 text-emerald-400"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-bold text-emerald-400" id="stat-online">—</p>
+          </div>
+          <div class="card-glow p-5 rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm">
+            <div class="flex items-center justify-between mb-3">
+              <p class="text-xs font-medium text-zinc-500 uppercase tracking-wider">Offline / Issues</p>
+              <div class="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-red-400"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-bold text-red-400" id="stat-issues">—</p>
+          </div>
+          <div class="card-glow p-5 rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm">
+            <div class="flex items-center justify-between mb-3">
+              <p class="text-xs font-medium text-zinc-500 uppercase tracking-wider">Avg Download</p>
+              <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center">
+                <i data-lucide="gauge" class="w-4 h-4 text-brand-400"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-bold text-white" id="stat-speed">—</p>
+          </div>
+        </div>
+
+        <!-- Middle Row: Properties Table + Alerts -->
+        <div class="grid lg:grid-cols-3 gap-6 mb-8">
+          <!-- Properties Table -->
+          <div id="properties-section" class="lg:col-span-2 card-glow rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-white/5">
+              <div>
+                <h2 class="text-base font-semibold text-white">Properties</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Live connectivity status across your portfolio</p>
+              </div>
+              <span class="px-2 py-1 rounded-md bg-brand-500/10 border border-brand-500/20 text-xs text-brand-300 font-medium animate-pulse-slow">
+                <span class="w-1.5 h-1.5 rounded-full bg-brand-400 inline-block mr-1"></span>
+                Live
+              </span>
+            </div>
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/5 bg-white/[0.02]">
+                    <th class="px-4 py-3 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Property</th>
+                    <th class="px-4 py-3 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Status</th>
+                    <th class="px-4 py-3 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider text-right">Down</th>
+                    <th class="px-4 py-3 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider text-right">Up</th>
+                    <th class="px-4 py-3 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider text-right">Latency</th>
+                    <th class="px-4 py-3 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Health</th>
+                    <th class="px-4 py-3 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider text-right">Last Check</th>
+                  </tr>
+                </thead>
+                <tbody id="properties-table-body" class="text-sm">
+ <!-- JS rendered -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right Column: Alerts + Device Health -->
+          <div class="space-y-6">
+            <!-- Alerts Panel -->
+            <div id="alerts-section" class="card-glow rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm overflow-hidden">
+              <div class="px-6 py-5 border-b border-white/5 flex items-center justify-between">
+                <h2 class="text-base font-semibold text-white">Alerts</h2>
+ <button onclick="clearAlerts()" class="text-xs text-zinc-500 hover:text-brand-400 transition-colors">Clear all</button>
+              </div>
+              <div id="alerts-list" class="p-4 space-y-3 max-h-[340px] overflow-y-auto">
+                <!-- JS rendered -->
+              </div>
+            </div>
+
+            <!-- Device Health Card -->
+            <div id="device-health-section" class="card-glow rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm overflow-hidden">
+              <div class="px-6 py-5 border-b border-white/5">
+                <h2 class="text-base font-semibold text-white">Device Health</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Monitor firmware & connectivity</p>
+              </div>
+              <div id="device-health-list" class="p-4 space-y-3">
+                <!-- JS rendered -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row: Speed History + Quick Select -->
+        <div id="reports-section" class="grid lg:grid-cols-3 gap-6 mb-8">
+          <!-- Speed Graph -->
+          <div class="lg:col-span-2 card-glow rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-base font-semibold text-white">Speed History</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Last 24 hours — Download & Upload</p>
+              </div>
+              <select id="property-select" onchange="onPropertySelect(this.value)" class="bg-surface-100 border border-white/10 text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-brand-500/40 min-w-[180px]">
+                <!-- JS populated -->
+              </select>
+            </div>
+            <div class="relative h-64 w-full">
+              <svg id="speed-chart" viewBox="0 0 800 240" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+                <!-- JS rendered -->
+              </svg>
+            </div>
+            <div class="flex items-center justify-center gap-6 mt-4">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-1 rounded-full bg-brand-400"></span>
+                <span class="text-xs text-zinc-500">Download</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-1 rounded-full bg-brand-700"></span>
+                <span class="text-xs text-zinc-500">Upload</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Stats for Selected Property -->
+          <div class="card-glow rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm p-6 flex flex-col">
+            <h2 class="text-base font-semibold text-white mb-1">Selected Property</h2>
+            <p class="text-xs text-zinc-500 mb-6" id="selected-property-name">—</p>
+            
+            <div class="space-y-5 flex-1">
+              <div>
+                <p class="text-xs text-zinc-500 mb-1">Peak Download</p>
+                <p class="text-xl font-bold text-white tabular-nums" id="sel-peak-down">—</p>
+              </div>
+              <div>
+                <p class="text-xs text-zinc-500 mb-1">Peak Upload</p>
+                <p class="text-xl font-bold text-white tabular-nums" id="sel-peak-up">—</p>
+              </div>
+              <div>
+                <p class="text-xs text-zinc-500 mb-1">Avg Latency</p>
+                <p class="text-xl font-bold text-white tabular-nums" id="sel-latency">—</p>
+              </div>
+              <div>
+                <p class="text-xs text-zinc-500 mb-1">Uptime (24h)</p>
+                <p class="text-xl font-bold text-emerald-400 tabular-nums" id="sel-uptime">99.9%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Uptime Chart Full Width -->
+        <div class="card-glow rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm p-6 mb-8">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-base font-semibold text-white">Uptime History</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Last 30 days — aggregated across all properties</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-emerald-400"></span> 100%</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-amber-400"></span> &lt;100%</span>
+            </div>
+          </div>
+          <div class="relative h-48 w-full">
+            <svg id="uptime-chart" viewBox="0 0 900 200" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+              <!-- JS rendered -->
+            </svg>
+          </div>
+        </div>
+
+        <!-- Property Cards -->
+        <h2 class="text-lg font-semibold text-white mb-4">Property Overview</h2>
+        <div id="property-cards" class="grid sm:grid-cols-2 xl:grid-cols-32xl:grid-cols-4 gap-5 mb-8">
+          <!-- JS rendered -->
+        </div>
+
+        <!-- Settings Placeholder Section -->
+        <div id="settings-section" class="card-glow rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm p-6">
+          <h2 class="text-base font-semibold text-white mb-4">Quick Settings</h2>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-white/5">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center"><i data-lucide="bell-ring" class="w-4 h-4 text-brand-400"></i></div>
+                <div>
+                  <p class="text-sm font-medium text-white">Push Alerts</p>
+                  <p class="text-xs text-zinc-500">Notify on outages</p>
+                </div>
+              </div>
+              <button onclick="toggleSetting(this)" class="relative inline-flex h-5 w-9 items-center rounded-full bg-brand-600 transition-colors">
+                <span class="translate-x-4 inline-block h-3 w-3 transform rounded-full bg-white transition-transform"></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-white/5">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center"><i data-lucide="mail" class="w-4 h-4 text-brand-400"></i></div>
+                <div>
+                  <p class="text-sm font-medium text-white">Weekly Reports</p>
+                  <p class="text-xs text-zinc-500">Email summary</p>
+                </div>
+              </div>
+              <button onclick="toggleSetting(this)" class="relative inline-flex h-5 w-9 items-center rounded-full bg-surface-400 transition-colors">
+                <span class="translate-x-1 inline-block h-3 w-3 transform rounded-full bg-white transition-transform"></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-white/5">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4 text-brand-400"></i></div>
+                <div>
+                  <p class="text-sm font-medium text-white">Guest Status</p>
+                  <p class="text-xs text-zinc-500">Public status page</p>
+                </div>
+              </div>
+              <button onclick="toggleSetting(this)" class="relative inline-flex h-5 w-9 items-center rounded-full bg-brand-600 transition-colors">
+                <span class="translate-x-4 inline-block h-3 w-3 transform rounded-full bg-white transition-transform"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+ <footer class="mt-10 pb-4 text-center">
+          <p class="text-xs text-zinc-600">StayAware Dashboard v1.0 • <span class="text-zinc-500">Data refreshes automatically every 30s</span></p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <script>
+  const SUPABASE_URL = "https://dylgbbiskpqmfamkzicw.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_rMWRLSak3HofYlcRsRqvtw_ZQcYo4Gj";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("Supabase connected:", supabaseClient);
+
+async function testSupabase() {
+  const { data, error } = await supabaseClient
+    .from('properties')
+    .select('*');
+
+  console.log("Properties from Supabase:", data);
+  console.log("Supabase error:", error);
+}
+
+
+async function testLogin() {
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: prompt("Supabase email"),
+    password: prompt("Supabase password")
+  });
+
+  console.log("Login result:", data);
+  console.log("Login error:", error);
+
+  if (!error) {
+    const { data: properties, error: propertyError } = await supabaseClient
+      .from('properties')
+      .select('*');
+
+    console.log("Authenticated properties:", properties);
+    console.log("Property error:", propertyError);
+  }
+}
+
+
+// For now, only run this:
+
+    // ==========================================
+    // DATA SERVICE (Swap this layer for Supabase)
+    // ==========================================
+  const DataService = {
+
+async getProperties() {
+
+  const [
+    { data: properties, error: propertyError },
+    { data: devices, error: deviceError },
+    { data: speeds, error: speedError }
+  ] = await Promise.all([
+
+    supabaseClient
+      .from('properties')
+      .select('*'),
+
+    supabaseClient
+      .from('device_status')
+      .select('*'),
+
+    supabaseClient
+      .from('speed_tests')
+      .select('*')
+      .order('timestamp', { ascending: false })
+
+  ]);
+
+
+  if (propertyError) {
+    console.error("Properties error:", propertyError);
+    return [];
+  }
+
+  if (deviceError) {
+    console.error("Device status error:", deviceError);
+    return [];
+  }
+
+
+  console.log("Properties:", properties);
+  console.log("Devices:", devices);
+  console.log("Speed tests:", speeds);
+
+
+  return properties.map(property => {
+
+    const device = devices.find(
+      d => d.device_id === property.device_id
+    );
+
+
+    const deviceSpeeds = (speeds || []).filter(
+      s => s.device_id === property.device_id
+    );
+
+
+    const latestSpeed = deviceSpeeds[0];
+
+
+    return {
+
+      id: property.id,
+
+      name: property.name,
+
+      address: property.address || "Unknown",
+
+
+      status: device
+        ? (device.internet_ok ? "online" : "offline")
+        : "unassigned",
+
+
+      download: latestSpeed?.download_mbps ?? null,
+
+      upload: latestSpeed?.upload_mbps ?? null,
+
+
+      latency: device?.internet_latency_ms ?? null,
+
+
+      signal: device
+        ? Math.min(100, Math.max(0, device.rssi + 100))
+        : null,
+
+
+      lastCheck: device?.last_seen
+        ? new Date(device.last_seen).toLocaleString()
+        : "Never",
+
+
+      firmware: device?.firmware_version ?? "Unknown",
+
+      ssid: device?.ssid ?? "Unknown"
+
+    };
+
+  });
+
+},
+ 
+  async getAlerts() {
+    return [];
+  },
+
+
+  async getSpeedHistory(propertyId) {
+    return {
+      labels: ["-2h", "-1h", "Now"],
+      download: [0, 0, 0],
+      upload: [0, 0, 0]
+    };
+  },
+
+
+  async getUptime(days = 30) {
+    return Array.from({ length: days }, () => 100);
+  },
+
+
+  async getDeviceHealth() {
+    const { data, error } = await supabaseClient
+      .from('device_status')
+      .select('*');
+
+    if (error) {
+      console.error("Supabase device health error:", error);
+      return [];
+    }
+
+    return data.map(device => ({
+      propertyId: device.device_id,
+      name: device.device_id,
+      status: device.internet_ok ? "healthy" : "error",
+      firmware: device.firmware_version,
+      lastSync: device.last_seen,
+      temp: "N/A"
+    }));
+  }
+
+};
+    // ==========================================
+    // RENDER HELPERS
+    // ==========================================
+    const statusClasses = {
+      online: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+      slow: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+      offline: 'bg-red-500/10 text-red-400 border border-red-500/20',
+    };
+
+    function signalColor(pct) {
+      if (pct >= 70) return 'bg-brand-400';
+      if (pct >= 40) return 'bg-amber-400';
+      return 'bg-red-400';
+    }
+
+    function severityMeta(sev) {
+      if (sev === 'critical') return { icon: 'alert-circle', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20' };
+      if (sev === 'warning') return { icon: 'alert-triangle', color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/20' };
+      return { icon: 'info', color: 'text-brand-400', bg: 'bg-brand-500/10', border: 'border-brand-500/20' };
+    }
+
+    // ==========================================
+    // CHART RENDERERS (SVG)
+    // ==========================================
+    function renderSpeedChart(data) {
+      const svg = document.getElementById('speed-chart');
+      const { labels, download, upload } = data;
+      const w = 800, h = 240, pad = { top: 10, right: 10, bottom: 24, left: 44 };
+      const cw = w - pad.left - pad.right;
+      const ch = h - pad.top - pad.bottom;
+      const maxVal = Math.max(10, ...download, ...upload) * 1.15;
+
+      const x = i => pad.left + (i / (labels.length - 1)) * cw;
+      const y = v => pad.top + ch - (v / maxVal) * ch;
+
+      // Grid lines
+      let gridHTML = '';
+      for (let i = 0; i <= 4; i++) {
+        const gy = pad.top + (ch * i) / 4;
+        const val = Math.round(maxVal * (1 - i / 4));
+        gridHTML += `<line x1="${pad.left}" y1="${gy}" x2="${w - pad.right}" y2="${gy}" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>`;
+        gridHTML += `<text x="${pad.left - 8}" y="${gy + 3.5}" text-anchor="end" fill="#71717a" font-size="10" font-family="Inter, sans-serif">${val}</text>`;
+ }
+
+      // Download path
+      const downPoints = download.map((v, i) => [x(i), y(v)]);
+      const downPath = downPoints.map((p, i) => (i === 0 ? 'M' : 'L') + p.join(',')).join(' ');
+      const downArea = `${downPath} L ${x(download.length - 1)},${pad.top + ch} L ${x(0)},${pad.top + ch} Z`;
+
+      const upPoints = upload.map((v, i) => [x(i), y(v)]);
+      const upPath = upPoints.map((p, i) => (i === 0 ? 'M' : 'L') + p.join(',')).join(' ');
+
+      // X labels (show every 4th)
+      let xLabelsHTML = '';
+      for (let i = 0; i < labels.length; i += 4) {
+        xLabelsHTML += `<text x="${x(i)}" y="${h - 6}" text-anchor="middle" fill="#52525b" font-size="10" font-family="Inter, sans-serif">${labels[i]}</text>`;
+      }
+
+      svg.innerHTML = `
+ <defs>
+          <linearGradient id="downGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${gridHTML}
+        <path d="${downArea}" fill="url(#downGrad)" stroke="none" class="fade-in"/>
+        <path d="${downPath}" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chart-line"/>
+        <path d="${upPath}" fill="none" stroke="#0e7490" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4" class="chart-line"/>
+        ${xLabelsHTML}
+      `;
+    }
+
+    function renderUptimeChart(values) {
+      const svg = document.getElementById('uptime-chart');
+      const w = 900, h = 200, pad = { top: 10, right: 10, bottom: 20, left: 40 };
+      const cw = w - pad.left - pad.right;
+      const ch = h - pad.top - pad.bottom;
+      const maxVal = 100;
+      const barCount = values.length;
+      const gap = 3;
+      const barW = (cw / barCount) - gap;
+
+      const x = i => pad.left + i * (cw / barCount) + gap / 2;
+      const y = v => pad.top + ch - (v / maxVal) * ch;
+      const barH = v => (v / maxVal) * ch;
+
+      // Grid lines
+      let gridHTML = '';
+      for (let i = 0; i <= 4; i++) {
+        const gy = pad.top + (ch * i) / 4;
+        const val = Math.round(maxVal * (1 - i / 4));
+        gridHTML += `<line x1="${pad.left}" y1="${gy}" x2="${w - pad.right}" y2="${gy}" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>`;
+        gridHTML += `<text x="${pad.left - 8}" y="${gy + 3.5}" text-anchor="end" fill="#71717a" font-size="10" font-family="Inter, sans-serif">${val}%</text>`;
+      }
+
+      let barsHTML = '';
+      values.forEach((v, i) => {
+        const color = v === 100 ? '#34d399' : v > 95 ? '#fbbf24' : '#f87171';
+        const bx = x(i);
+        const by = y(v);
+        const bh = barH(v);
+        barsHTML += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="2" fill="${color}" opacity="0.8"/>`;
+      });
+
+      svg.innerHTML = gridHTML + barsHTML;
+    }
+
+    // ==========================================
+    // DOM RENDERERS
+    // ==========================================
+    function renderStats(props) {
+      const total = props.length;
+      const online = props.filter(p => p.status === 'online').length;
+      const issues = props.filter(p => p.status !== 'online').length;
+      const avgDown = total ? (props.reduce((a, p) => a + p.download, 0) / total).toFixed(0) : 0;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-online').textContent = online;
+      document.getElementById('stat-issues').textContent = issues;
+      document.getElementById('stat-speed').innerHTML = `${avgDown} <span class="text-sm text-zinc-500 font-medium">Mbps</span>`;
+    }
+
+    function renderTable(props) {
+      const tbody = document.getElementById('properties-table-body');
+      tbody.innerHTML = props.map(p => {
+        const dot = p.status === 'online'
+          ? `<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>`
+          : p.status === 'slow'
+            ? `<span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>`
+ : `<span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>`;
+        return `
+          <tr class="border-b border-white/[0.04] hover:bg-white/[0.02] transition-colors cursor-default group">
+            <td class="px-4 py-3.5 whitespace-nowrap">
+              <div class="flex items-center gap-3">
+                <span class="flex h-2 w-2">${dot}</span>
+                <div>
+                  <p class="text-sm font-medium text-white">${p.name}</p>
+                  <p class="text-[10px] text-zinc-600">${p.address}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3.5 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${statusClasses[p.status]}">${p.status}</span>
+            </td>
+            <td class="px-4 py-3.5 text-right tabular-nums text-zinc-300">${p.download > 0 ? p.download.toFixed(1) : '—'}</td>
+            <td class="px-4 py-3.5 text-right tabular-nums text-zinc-300">${p.upload > 0 ? p.upload.toFixed(1) : '—'}</td>
+            <td class="px-4 py-3.5 text-right tabular-nums ${p.latency > 100 ? 'text-amber-400' : 'text-zinc-300'}">${p.latency > 0 ? p.latency + ' ms' : '—'}</td>
+            <td class="px-4 py-3.5 whitespace-nowrap">
+  ${(() => {
+    let score = 100;
+
+    if (p.status !== "online") score -= 50;
+    score -= Math.min(30, Math.round(p.latency / 5));
+    score -= Math.max(0, 60 - p.signal);
+
+    score = Math.max(0, Math.min(100, score));
+
+    let colour = "text-emerald-400";
+    let label = "Excellent";
+
+    if (score < 90) {
+      colour = "text-lime-400";
+      label = "Good";
+    }
+
+    if (score < 75) {
+      colour = "text-amber-400";
+      label = "Fair";
+    }
+
+    if (score < 50) {
+      colour = "text-red-400";
+      label = "Poor";
+    }
+
+    return `
+      <div>
+        <div class="${colour} font-semibold">${label}</div>
+        <div class="text-[10px] text-zinc-500">${score}/100</div>
+      </div>
+    `;
+  })()}
+</td>
+        `;
+      }).join('');
+    }
+
+    function renderCards(props) {
+      const container = document.getElementById('property-cards');
+      container.innerHTML = props.map(p => {
+        const iconColor = p.status === 'online' ? 'text-emerald-400' : p.status === 'slow' ? 'text-amber-400' : 'text-red-400';
+        const iconBg = p.status === 'online' ? 'bg-emerald-500/10' : p.status === 'slow' ? 'bg-amber-500/10' : 'bg-red-500/10';
+        return `
+          <div class="card-glow p-5 rounded-2xl border border-white/5 bg-surface-50/50 backdrop-blur-sm hover:border-white/10 transition-colors fade-in">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-semibold text-white">${p.name}</h3>
+                <span class="text-[10px] uppercase tracking-wider text-zinc-500">${p.status}</span>
+              </div>
+              <div class="w-8 h-8 rounded-lg ${iconBg} flex items-center justify-center">
+                <i data-lucide="wifi" class="w-4 h-4 ${iconColor}"></i>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div>
+                <p class="text-[10px] text-zinc-500 uppercase tracking-wider mb-0.5">Download</p>
+                <p class="text-lg font-bold text-white tabular-nums">${p.download > 0 ? p.download.toFixed(0) : '—'} <span class="text-xs font-normal text-zinc-500">Mbps</span></p>
+              </div>
+              <div>
+                <p class="text-[10px] text-zinc-500 uppercase tracking-wider mb-0.5">Upload</p>
+                <p class="text-lg font-bold text-white tabular-nums">${p.upload > 0 ? p.upload.toFixed(0) : '—'} <span class="text-xs font-normal text-zinc-500">Mbps</span></p>
+              </div>
+              <div>
+                <p class="text-[10px] text-zinc-500 uppercase tracking-wider mb-0.5">Latency</p>
+                <p class="text-lg font-bold text-white tabular-nums">${p.latency > 0 ? p.latency : '—'} <span class="text-xs font-normal text-zinc-500">ms</span></p>
+              </div>
+              <div>
+                <p class="text-[10px] text-zinc-500 uppercase tracking-wider mb-0.5">Signal</p>
+                <p class="text-lg font-bold text-white tabular-nums">${p.signal}<span class="text-xs font-normal text-zinc-500">%</span></p>
+              </div>
+            </div>
+            <div class="w-full bg-white/[0.06] rounded-full h-1.5 overflow-hidden">
+              <div class="h-full rounded-full ${signalColor(p.signal)}" style="width: ${p.signal}%"></div>
+            </div>
+ </div>
+        `;
+      }).join('');
+    }
+
+    function renderAlerts(alerts) {
+      const container = document.getElementById('alerts-list');
+      if (!alerts.length) {
+        container.innerHTML = `<p class="text-xs text-zinc-600 text-center py-4">No active alerts</p>`;
+        return;
+      }
+      container.innerHTML = alerts.map(a => {
+        const m = severityMeta(a.severity);
+        return `
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] transition-colors">
+            <div class="w-7 h-7 rounded-lg ${m.bg} border ${m.border} flex items-center justify-center flex-shrink-0">
+              <i data-lucide="${m.icon}" class="w-3.5 h-3.5 ${m.color}"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-medium text-white truncate">${a.message}</p>
+              <p class="text-[10px] text-zinc-500 mt-0.5">${a.property} • ${a.time}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDeviceHealth(devices) {
+      const container = document.getElementById('device-health-list');
+      container.innerHTML = devices.slice(0, 4).map(d => {
+        const statusColor = d.status === 'healthy' ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : 'text-amber-400 bg-amber-500/10 border-amber-500/20';
+        const statusLabel = d.status === 'healthy' ? 'Healthy' : 'Issue';
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+                <i data-lucide="router" class="w-3.5 h-3.5 text-brand-400"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-white truncate">${d.name}</p>
+                <p class="text-[10px] text-zinc-500">${d.firmware} • ${d.temp}</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-medium border ${statusColor}">${statusLabel}</span>
+          </div>
+        `;
+      }).join('');
+ }
+
+    async function loadSpeedChart(propertyId) {
+      const data = await DataService.getSpeedHistory(propertyId);
+      renderSpeedChart(data);
+
+      // Update quick stats
+      const maxDown = Math.max(...data.download);
+      const maxUp = Math.max(...data.upload);
+      const p = (await DataService.getProperties()).find(x => x.id === +propertyId);
+      document.getElementById('selected-property-name').textContent = p ? p.name : '—';
+      document.getElementById('sel-peak-down').textContent = maxDown.toFixed(0) + ' Mbps';
+      document.getElementById('sel-peak-up').textContent = maxUp.toFixed(0) + ' Mbps';
+      document.getElementById('sel-latency').textContent = p ? p.latency + ' ms' : '—';
+    }
+
+    // ==========================================
+    // UI INTERACTIONS
+    // ==========================================
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      if (isOpen) {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      } else {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    function onPropertySelect(id) {
+      loadSpeedChart(id);
+ }
+
+    function toggleSetting(btn) {
+      const dot = btn.querySelector('span');
+      const isOn = btn.classList.contains('bg-brand-600');
+      if (isOn) {
+        btn.classList.remove('bg-brand-600');
+        btn.classList.add('bg-surface-400');
+        dot.classList.remove('translate-x-4');
+        dot.classList.add('translate-x-1');
+      } else {
+        btn.classList.remove('bg-surface-400');
+        btn.classList.add('bg-brand-600');
+        dot.classList.remove('translate-x-1');
+        dot.classList.add('translate-x-4');
+      }
+ }
+
+    function clearAlerts() {
+      document.getElementById('alerts-list').innerHTML = `<p class="text-xs text-zinc-600 text-center py-4">No active alerts</p>`;
+      showToast('Alerts cleared');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast pointer-events-auto flex items-center gap-3 px-5 py-3 rounded-xl bg-surface-200 border border-white/10 shadow-2xl max-w-sm';
+ toast.innerHTML = `<span class="text-sm text-white">${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 4000);
+    }
+
+    // Card glow mouse tracking
+    function initCardGlow() {
+      document.querySelectorAll('.card-glow').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', ((e.clientX - rect.left) / rect.width * 100) + '%');
+          card.style.setProperty('--mouse-y', ((e.clientY - rect.top) / rect.height * 100) + '%');
+        });
+      });
+    }
+
+    // ==========================================
+    // MAIN INITIALIZATION
+    // ==========================================
+    async function loadDashboard() {
+      try {
+        const [properties, alerts, uptime, health] = await Promise.all([
+          DataService.getProperties(),
+          DataService.getAlerts(),
+          DataService.getUptime(30),
+          DataService.getDeviceHealth()
+        ]);
+
+        // Stats
+        renderStats(properties);
+
+        // Table & Cards
+        renderTable(properties);
+        renderCards(properties);
+
+        // Alerts & Device Health
+        renderAlerts(alerts);
+        renderDeviceHealth(health);
+
+        // Uptime chart
+        renderUptimeChart(uptime);
+
+        // Populate property selector and load first speed chart
+        const select = document.getElementById('property-select');
+        select.innerHTML = properties.map(p => `<option class="bg-surface-100 text-white" value="${p.id}">${p.name}</option>`).join('');
+        if (properties.length > 0) {
+  await loadSpeedChart(properties[0].id);
+}
+
+        // Re-initialize icons for dynamic content
+        lucide.createIcons();
+        initCardGlow();
+      } catch (e) {
+        console.error('Dashboard load failed:', e);
+      }
+    }
+
+    async function refreshDashboard() {
+      showToast('Refreshing data...');
+      await loadDashboard();
+    }
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          const headerOffset = 80;
+          const elPos = target.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({ top: elPos - headerOffset, behavior: 'smooth' });
+          // On mobile, close sidebar
+          if (window.innerWidth < 1024) toggleSidebar();
+        }
+      });
+    });
+
+    // Boot
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      loadDashboard();
+
+      // Auto refresh every 30s
+      setInterval(() => {
+        loadDashboard();
+      }, 30000);
+    });
+  </script>
+</body>
+</html>

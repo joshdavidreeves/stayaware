@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StayAware — Know there's a Wi-Fi problem before your guests do</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfeff',
+              100: '#cffafe',
+              200: '#a5f3fc',
+              300: '#67e8f9',
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+              800: '#155e75',
+              900: '#164e63',
+            },
+            surface: {
+              50: '#18181b',
+              100: '#1c1c20',
+              200: '#232329',
+              300: '#2a2a32',
+              400: '#35353f',
+              500: '#4a4a57',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #09090b; color: #fafafa; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 40%, #0891b2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Hero glow */
+    .hero-glow {
+      position: absolute;
+      width: 800px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(6,182,212,0.12) 0%, rgba(6,182,212,0.04) 40%, transparent 70%);
+      filter: blur(40px);
+      pointer-events: none;
+    }
+
+    /* Grid pattern */
+    .grid-pattern {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* Card glow on hover */
+    .card-glow {
+      position: relative;
+      overflow: hidden;
+    }
+    .card-glow::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(6,182,212,0.06) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+    .card-glow:hover::before {
+      opacity: 1;
+    }
+
+    /* Fade in animation */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Stagger delays */
+    .delay-100 { transition-delay: 100ms; }
+    .delay-200 { transition-delay: 200ms; }
+    .delay-300 { transition-delay: 300ms; }
+    .delay-400 { transition-delay: 400ms; }
+    .delay-500 { transition-delay: 500ms; }
+
+    /* Pulse dot */
+    .pulse-dot {
+      animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Dashboard mock styles */
+    .dash-bar {
+      animation: dash-grow 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform-origin: bottom;
+    }
+    @keyframes dash-grow {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+
+    /* Signal wave animation */
+    .signal-wave {
+      animation: wave 2s ease-in-out infinite;
+    }
+    .signal-wave:nth-child(2) { animation-delay: 0.2s; }
+    .signal-wave:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes wave {
+      0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+
+    /* Floating animation */
+    .float {
+      animation: floating 6s ease-in-out infinite;
+    }
+    @keyframes floating {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* CTA button shimmer */
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(255,255,255,0.08) 50%,
+        transparent 100%
+      );
+      transform: rotate(30deg) translateX(-100%);
+      transition: transform 0.6s;
+    }
+    .btn-shimmer:hover::after {
+      transform: rotate(30deg) translateX(100%);
+    }
+
+    /* Integration logo pulse */
+    .logo-pulse {
+      animation: logo-glow 3s ease-in-out infinite;
+    }
+    @keyframes logo-glow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(6,182,212,0.3)); }
+      50% { filter: drop-shadow(0 0 20px rgba(6,182,212,0.6)); }
+    }
+
+    /* Number counter */
+    .counter {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mobile menu */
+    .mobile-menu {
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .mobile-menu.open {
+      transform: translateX(0);
+    }
+
+    /* Pricing toggle */
+    .toggle-track {
+      transition: background-color 0.3s;
+    }
+    .toggle-thumb {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Notification toast */
+    .toast {
+      animation: slide-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+                 slide-out 0.5s cubic-bezier(0.16, 1, 0.3, 1) 3s forwards;
+    }
+    @keyframes slide-in {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slide-out {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(120%); opacity: 0; }
+    }
+
+    /* Typing cursor */
+    .typing-cursor::after {
+      content: '|';
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-6 right-6 z-[100] flex flex-col gap-3"></div>
+
+  <!-- Navigation -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 lg:h-18">
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-2.5 group">
+          <div class="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center group-hover:bg-brand-400 transition-colors">
+            <i data-lucide="wifi" class="w-4 h-4 text-white"></i>
+          </div>
+          <span class="text-lg font-semibold text-white">StayAware</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-1">
+          <a href="#features" class="px-3.5 py-2 text-sm text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5">Features</a>
+          <a href="#how-it-works" class="px-3.5 py-2 text-sm text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5">How It Works</a>
+          <a href="#dashboard" class="px-3.5 py-2 text-sm text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5">Dashboard</a>
+          <a href="#integrations" class="px-3.5 py-2 text-sm text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5">Integrations</a>
+          <a href="#pricing" class="px-3.5 py-2 text-sm text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5">Pricing</a>
+        </div>
+
+        <!-- Desktop CTA -->
+        <div class="hidden md:flex items-center gap-3">
+          <a href="#pricing" class="px-4 py-2 text-sm text-zinc-400 hover:text-white transition-colors">Log In</a>
+          <button onclick="showToast('🎉 Redirecting to order page...')" class="btn-shimmer px-5 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-500 rounded-lg transition-colors">
+            Get Started
+          </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="md:hidden p-2 text-zinc-400 hover:text-white transition-colors" aria-label="Open menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="mobile-menu fixed inset-y-0 right-0 w-72 bg-zinc-900/95 backdrop-blur-xl z-[60] border-l border-white/5 p-6">
+    <div class="flex justify-end mb-8">
+      <button id="mobile-menu-close" class="p-2 text-zinc-400 hover:text-white transition-colors" aria-label="Close menu">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div class="flex flex-col gap-1">
+      <a href="#features" class="mobile-link px-4 py-3 text-zinc-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors">Features</a>
+      <a href="#how-it-works" class="mobile-link px-4 py-3 text-zinc-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors">How It Works</a>
+      <a href="#dashboard" class="mobile-link px-4 py-3 text-zinc-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors">Dashboard</a>
+      <a href="#integrations" class="mobile-link px-4 py-3 text-zinc-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors">Integrations</a>
+      <a href="#pricing" class="mobile-link px-4 py-3 text-zinc-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors">Pricing</a>
+      <div class="mt-4 pt-4 border-t border-white/5">
+        <button onclick="showToast('🎉 Redirecting to order page...'); closeMobileMenu()" class="btn-shimmer w-full px-5 py-3 text-sm font-medium text-white bg-brand-600 hover:bg-brand-500 rounded-lg transition-colors">
+          Get Started
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="mobile-overlay" class="fixed inset-0 bg-black/50 z-[55] hidden" onclick="closeMobileMenu()"></div>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
+    <!-- Background effects -->
+    <div class="hero-glow top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+    <div class="grid-pattern absolute inset-0 opacity-50"></div>
+
+    <!-- Decorative rings -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-white/[0.03] rounded-full"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] border border-white/[0.02] rounded-full"></div>
+
+    <div class="relative max-w-7xl mx-auto px-6 lg:px-8 py-20 lg:py-32 text-center">
+      <!-- Badge -->
+      <div class="fade-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand-500/20 bg-brand-500/5 mb-8">
+        <span class="w-1.5 h-1.5 rounded-full bg-brand-400 pulse-dot"></span>
+        <span class="text-xs font-medium text-brand-300 tracking-wide">NOW MONITORING 12,000+ PROPERTIES</span>
+      </div>
+
+      <!-- Headline -->
+      <h1 class="fade-up delay-100 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] max-w-4xl mx-auto">
+        Know there's a Wi-Fi problem
+        <span class="gradient-text"> before your guests do</span>
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="fade-up delay-200 mt-6 text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed">
+        StayAware continuously monitors internet connectivity at your short-stay properties. Get instant alerts about outages, slow speeds, and signal issues — before they become bad reviews.
+      </p>
+
+      <!-- CTAs -->
+      <div class="fade-up delay-300 mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button onclick="showToast('📦 Opening order form...')" class="btn-shimmer group px-8 py-3.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 rounded-xl transition-all hover:shadow-lg hover:shadow-brand-500/20 w-full sm:w-auto">
+          Order Your Device — $60
+          <i data-lucide="arrow-right" class="inline w-4 h-4 ml-1 group-hover:translate-x-0.5 transition-transform"></i>
+        </button>
+        <a href="#how-it-works" class="group px-8 py-3.5 text-sm font-semibold text-zinc-300 hover:text-white border border-white/10 hover:border-white/20 rounded-xl transition-all hover:bg-white/5 w-full sm:w-auto text-center">
+          See How It Works
+          <i data-lucide="chevron-down" class="inline w-4 h-4 ml-1 group-hover:translate-y-0.5 transition-transform"></i>
+        </a>
+      </div>
+
+      <!-- Trust signals -->
+      <div class="fade-up delay-400 mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs text-zinc-500">
+        <span class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-brand-500"></i> Free shipping worldwide</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-brand-500"></i> 30-day money back</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-brand-500"></i> Works with any ISP</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-brand-500"></i> Hostaway integration</span>
+      </div>
+
+      <!-- Hero Dashboard Preview -->
+      <div class="fade-up delay-500 mt-16 relative max-w-5xl mx-auto">
+        <div class="absolute -inset-4 bg-gradient-to-b from-brand-500/10 via-brand-500/5 to-transparent rounded-3xl blur-2xl"></div>
+        <div class="relative rounded-2xl border border-white/10 bg-surface-50/80 backdrop-blur-sm overflow-hidden shadow-2xl">
+          <!-- Window chrome -->
+          <div class="flex items-center gap-2 px-4 py-3 border-b border-white/5 bg-surface-100/50">
+            <div class="flex gap-1.5">
+              <div class="w-3 h-3 rounded-full bg-zinc-700"></div>
+              <div class="w-3 h-3 rounded-full bg-zinc-700"></div>
+              <div class="w-3 h-3 rounded-full bg-zinc-700"></div>
+            </div>
+            <div class="flex-1 flex justify-center">
+              <div class="px-4 py-1 rounded-md bg-white/5 text-xs text-zinc-500 flex items-center gap-2">
+                <i data-lucide="lock" class="w-3 h-3"></i>
+                app.stayaware.io/dashboard
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard content -->
+          <div class="p-4 sm:p-6 lg:p-8">
+            <!-- Dashboard header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h3 class="text-base font-semibold text-white">Property Overview</h3>
+                <p class="text-xs text-zinc-500 mt-0.5">6 properties monitored</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="px-3 py-1.5 rounded-lg bg-brand-500/10 border border-brand-500/20 text-xs text-brand-300 font-medium flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-brand-400 pulse-dot"></span>
+                  All systems online
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+              <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5">
+                <p class="text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Avg. Speed</p>
+                <p class="text-xl font-bold text-white counter">142<span class="text-sm text-zinc-400 ml-0.5">Mbps</span></p>
+                <p class="text-[10px] text-emerald-400 mt-1 flex items-center gap-0.5"><i data-lucide="trending-up" class="w-3 h-3"></i> +12%</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5">
+                <p class="text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Latency</p>
+                <p class="text-xl font-bold text-white counter">18<span class="text-sm text-zinc-400 ml-0.5">ms</span></p>
+                <p class="text-[10px] text-emerald-400 mt-1 flex items-center gap-0.5"><i data-lucide="trending-down" class="w-3 h-3"></i> -5ms</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5">
+                <p class="text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Uptime</p>
+                <p class="text-xl font-bold text-white counter">99.8<span class="text-sm text-zinc-400 ml-0.5">%</span></p>
+                <p class="text-[10px] text-emerald-400 mt-1 flex items-center gap-0.5"><i data-lucide="trending-up" class="w-3 h-3"></i> +0.3%</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5">
+                <p class="text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Dropouts</p>
+                <p class="text-xl font-bold text-white counter">2<span class="text-sm text-zinc-400 ml-0.5">this week</span></p>
+                <p class="text-[10px] text-amber-400 mt-1 flex items-center gap-0.5"><i data-lucide="alert-triangle" class="w-3 h-3"></i> 1 unresolved</p>
+              </div>
+            </div>
+
+            <!-- Property list mini -->
+            <div class="rounded-xl bg-white/[0.02] border border-white/5 overflow-hidden">
+              <div class="grid grid-cols-4 gap-4 px-4 py-2.5 border-b border-white/5 text-[10px] uppercase tracking-wider text-zinc-500">
+                <span>Property</span>
+                <span class="hidden sm:block">Status</span>
+                <span class="hidden sm:block">Speed</span>
+                <span class="text-right">Signal</span>
+              </div>
+              <div id="property-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-zinc-500">
+      <span class="text-[10px] uppercase tracking-widest">Scroll</span>
+      <div class="w-5 h-8 rounded-full border border-zinc-700 flex items-start justify-center p-1">
+        <div class="w-1 h-2 rounded-full bg-brand-500 animate-bounce"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem Section -->
+  <section class="relative py-24 lg:py-32">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <p class="fade-up text-sm font-medium text-brand-400 uppercase tracking-wider mb-3">The Problem</p>
+        <h2 class="fade-up delay-100 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight max-w-3xl mx-auto">
+          Bad Wi-Fi is the <span class="gradient-text">#1 complaint</span> in short-stay rentals
+        </h2>
+        <p class="fade-up delay-200 mt-5 text-zinc-400 max-w-xl mx-auto text-lg">
+          Guests expect reliable internet. When it fails, you're left scrambling with complaints, refund requests, and damaged reviews.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="fade-up card-glow p-8 rounded-2xl border border-white/5 bg-surface-50/50">
+          <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center mb-5">
+            <i data-lucide="message-circle-warning" class="w-6 h-6 text-red-400"></i>
+          </div>
+          <h3 class="text-lg font-semibold mb-2">Guest Complaints</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Guests notice internet issues immediately. By the time they message you, the damage to their experience is already done.</p>
+          <div class="mt-5 pt-5 border-t border-white/5">
+            <p class="text-3xl font-bold text-red-400">73%</p>
+            <p class="text-xs text-zinc-500 mt-1">of negative reviews mention Wi-Fi</p>
+          </div>
+        </div>
+
+        <div class="fade-up delay-100 card-glow p-8 rounded-2xl border border-white/5 bg-surface-50/50">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center mb-5">
+            <i data-lucide="dollar-sign" class="w-6 h-6 text-amber-400"></i>
+          </div>
+          <h3 class="text-lg font-semibold mb-2">Refund Requests</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Internet outages lead to partial or full refund demands. You lose revenue and still have to fix the problem.</p>
+          <div class="mt-5 pt-5 border-t border-white/5">
+            <p class="text-3xl font-bold text-amber-400">$180</p>
+            <p class="text-xs text-zinc-500 mt-1">average refund per Wi-Fi complaint</p>
+          </div>
+        </div>
+
+        <div class="fade-up delay-200 card-glow p-8 rounded-2xl border border-white/5 bg-surface-50/50">
+          <div class="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-5">
+            <i data-lucide="star-off" class="w-6 h-6 text-orange-400"></i>
+          </div>
+          <h3 class="text-lg font-semibold mb-2">Damaged Reviews</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">A single 1-star review about Wi-Fi can drop your listing's ranking and reduce future bookings significantly.</p>
+          <div class="mt-5 pt-5 border-t border-white/5">
+            <p class="text-3xl font-bold text-orange-400">-23%</p>
+            <p class="text-xs text-zinc-500 mt-1">booking rate after bad Wi-Fi reviews</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="relative py-24 lg:py-32 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-brand-500/[0.03] to-transparent"></div>
+    <div class="relative max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <p class="fade-up text-sm font-medium text-brand-400 uppercase tracking-wider mb-3">How It Works</p>
+        <h2 class="fade-up delay-100 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+          Three steps to <span class="gradient-text">peace of mind</span>
+        </h2>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-8 relative">
+        <!-- Connection line -->
+        <div class="hidden lg:block absolute top-24 left-[16.7%] right-[16.7%] h-px bg-gradient-to-r from-brand-500/0 via-brand-500/30 to-brand-500/0"></div>
+
+        <div class="fade-up text-center">
+          <div class="relative inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/20 mb-6">
+            <i data-lucide="package" class="w-7 h-7 text-brand-400"></i>
+            <span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-brand-600 text-[10px] font-bold flex items-center justify-center">1</span>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Plug in the device</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed max-w-xs mx-auto">
+            Order your StayAware device for $60 and plug it into any power outlet at your property. It connects to your Wi-Fi network automatically.
+          </p>
+          <div class="mt-6 p-4 rounded-xl bg-white/[0.02] border border-white/5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-surface-300 flex items-center justify-center">
+                <i data-lucide="router" class="w-5 h-5 text-brand-300"></i>
+              </div>
+              <div class="text-left">
+                <p class="text-xs font-medium text-white">StayAware Monitor</p>
+                <p class="text-[10px] text-zinc-500">USD $60 per device</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fade-up delay-200 text-center">
+          <div class="relative inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/20 mb-6">
+            <i data-lucide="activity" class="w-7 h-7 text-brand-400"></i>
+            <span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-brand-600 text-[10px] font-bold flex items-center justify-center">2</span>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Monitoring begins</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed max-w-xs mx-auto">
+            The device continuously monitors connectivity, speed, latency, signal strength, and dropouts. Data is sent to your cloud dashboard in real time.
+          </p>
+          <div class="mt-6 p-4 rounded-xl bg-white/[0.02] border border-white/5">
+            <div class="flex items-center justify-center gap-1 h-10">
+              <div class="signal-wave w-1.5 h-4 rounded-full bg-brand-400"></div>
+              <div class="signal-wave w-1.5 h-6 rounded-full bg-brand-400"></div>
+              <div class="signal-wave w-1.5 h-8 rounded-full bg-brand-400"></div>
+              <div class="signal-wave w-1.5 h-6 rounded-full bg-brand-400"></div>
+              <div class="signal-wave w-1.5 h-4 rounded-full bg-brand-400"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fade-up delay-400 text-center">
+          <div class="relative inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/20 mb-6">
+            <i data-lucide="bell-ring" class="w-7 h-7 text-brand-400"></i>
+            <span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-brand-600 text-[10px] font-bold flex items-center justify-center">3</span>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Get instant alerts</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed max-w-xs mx-auto">
+            Receive SMS, email, and push notifications the moment an issue is detected. Fix problems before guests even notice.
+          </p>
+          <div class="mt-6 p-4 rounded-xl bg-white/[0.02] border border-white/5">
+            <div class="flex items-start gap-3 text-left">
+              <div class="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-white">Wi-Fi Outage Detected</p>
+                <p class="text-[10px] text-zinc-500">Beach House — 2 min ago</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="relative py-24 lg:py-32">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <p class="fade-up text-sm font-medium text-brand-400 uppercase tracking-wider mb-3">Features</p>
+        <h2 class="fade-up delay-100 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight max-w-3xl mx-auto">
+          Everything you need to <span class="gradient-text">stay ahead</span>
+        </h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Feature cards -->
+        <div class="fade-up card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50 group">
+          <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center mb-4 group-hover:bg-brand-500/20 transition-colors">
+            <i data-lucide="gauge" class="w-5 h-5 text-brand-400"></i>
+          </div>
+          <h3 class="text-base font-semibold mb-2">Speed Monitoring</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Track download and upload speeds across all properties in real time. Identify slow connections before guests do.</p>
+        </div>
+
+        <div class="fade-up delay-100 card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50 group">
+          <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center mb-4 group-hover:bg-brand-500/20 transition-colors">
+            <i data-lucide="wifi" class="w-5 h-5 text-brand-400"></i>
+          </div>
+          <h3 class="text-base font-semibold mb-2">Signal Strength</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Monitor Wi-Fi signal quality throughout your property. Detect dead zones and weak coverage areas.</p>
+        </div>
+
+        <div class="fade-up delay-200 card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50 group">
+          <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center mb-4 group-hover:bg-brand-500/20 transition-colors">
+            <i data-lucide="timer" class="w-5 h-5 text-brand-400"></i>
+          </div>
+          <h3 class="text-base font-semibold mb-2">Latency Tracking</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Measure ping and latency to ensure smooth video calls and streaming for your guests.</p>
+        </div>
+
+        <div class="fade-up card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50 group">
+          <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center mb-4 group-hover:bg-brand-500/20 transition-colors">
+            <i data-lucide="unplug" class="w-5 h-5 text-brand-400"></i>
+          </div>
+          <h3 class="text-base font-semibold mb-2">Dropout Detection</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Instantly detect connection dropouts and log their duration. Build a history of reliability for each property.</p>
+        </div>
+
+        <div class="fade-up delay-100 card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50 group">
+          <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center mb-4 group-hover:bg-brand-500/20 transition-colors">
+            <i data-lucide="bell" class="w-5 h-5 text-brand-400"></i>
+          </div>
+          <h3 class="text-base font-semibold mb-2">Smart Alerts</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Customizable thresholds for alerts via SMS, email, and push notifications. Only get notified about what matters.</p>
+        </div>
+
+        <div class="fade-up delay-200 card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50 group">
+          <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center mb-4 group-hover:bg-brand-500/20 transition-colors">
+            <i data-lucide="history" class="w-5 h-5 text-brand-400"></i>
+          </div>
+          <h3 class="text-base font-semibold mb-2">Historical Reports</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Access 90-day historical data and trends. Prove internet quality to guests or identify recurring issues.</p>
+        </div>
+
+        <div class="fade-up card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50 group">
+          <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center mb-4 group-hover:bg-brand-500/20 transition-colors">
+            <i data-lucide="shield-check" class="w-5 h-5 text-brand-400"></i>
+          </div>
+          <h3 class="text-base font-semibold mb-2">Uptime SLA</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Track uptime per property and generate SLA reports. Hold ISPs accountable with real data.</p>
+        </div>
+
+        <div class="fade-up delay-100 card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50 group">
+          <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center mb-4 group-hover:bg-brand-500/20 transition-colors">
+            <i data-lucide="home" class="w-5 h-5 text-brand-400"></i>
+          </div>
+          <h3 class="text-base font-semibold mb-2">Multi-Property</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Manage all your properties from a single dashboard. See the status of your entire portfolio at a glance.</p>
+        </div>
+
+        <div class="fade-up delay-200 card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50 group">
+          <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center mb-4 group-hover:bg-brand-500/20 transition-colors">
+            <i data-lucide="share-2" class="w-5 h-5 text-brand-400"></i>
+          </div>
+          <h3 class="text-base font-semibold mb-2">Guest Sharing</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Share a live status page with guests so they can see real-time internet quality. Build trust and transparency.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard Section -->
+  <section id="dashboard" class="relative py-24 lg:py-32 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-brand-500/[0.02] to-transparent"></div>
+    <div class="relative max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <div>
+          <p class="fade-up text-sm font-medium text-brand-400 uppercase tracking-wider mb-3">Dashboard</p>
+          <h2 class="fade-up delay-100 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+            Your command center for <span class="gradient-text">connectivity</span>
+          </h2>
+          <p class="fade-up delay-200 mt-5 text-zinc-400 text-lg leading-relaxed">
+            A beautiful, intuitive dashboard that gives you full visibility into the internet health of every property. No technical expertise required.
+          </p>
+
+          <div class="fade-up delay-300 mt-8 space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full bg-brand-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-brand-400"></i>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Real-time status for all properties</p>
+                <p class="text-xs text-zinc-500 mt-0.5">See connectivity, speed, and signal at a glance</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full bg-brand-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-brand-400"></i>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Alert configuration per property</p>
+                <p class="text-xs text-zinc-500 mt-0.5">Set custom thresholds and notification preferences</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full bg-brand-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-brand-400"></i>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Weekly summary reports via email</p>
+                <p class="text-xs text-zinc-500 mt-0.5">Stay informed without even logging in</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full bg-brand-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-brand-400"></i>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">ISP accountability data</p>
+                <p class="text-xs text-zinc-500 mt-0.5">Proof of outages to demand better service or credits</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard mockup -->
+        <div class="fade-up delay-200">
+          <div class="relative">
+            <div class="absolute -inset-4 bg-gradient-to-r from-brand-500/10 to-brand-500/5 rounded-3xl blur-2xl"></div>
+            <div class="relative rounded-2xl border border-white/10 bg-surface-50/80 backdrop-blur-sm overflow-hidden">
+              <!-- Speed chart mock -->
+              <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                  <div>
+                    <h4 class="text-sm font-semibold text-white">Speed Over Time</h4>
+                    <p class="text-[10px] text-zinc-500 mt-0.5">Beach House — Last 24 hours</p>
+                  </div>
+                  <div class="flex gap-1">
+                    <span class="px-2 py-1 rounded-md bg-brand-500/10 text-[10px] text-brand-300 font-medium">24h</span>
+                    <span class="px-2 py-1 rounded-md text-[10px] text-zinc-500">7d</span>
+                    <span class="px-2 py-1 rounded-md text-[10px] text-zinc-500">30d</span>
+                  </div>
+                </div>
+
+                <!-- Chart area -->
+                <div class="relative h-40 mb-4">
+                  <svg viewBox="0 0 400 160" class="w-full h-full" fill="none">
+                    <!-- Grid lines -->
+                    <line x1="0" y1="40" x2="400" y2="40" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                    <line x1="0" y1="80" x2="400" y2="80" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                    <line x1="0" y1="120" x2="400" y2="120" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                    <!-- Speed line -->
+                    <path d="M0,80 C20,75 40,60 60,55 C80,50 100,45 120,40 C140,35 160,55 180,50 C200,45 220,30 240,35 C260,40 280,60 300,55 C320,50 340,45 360,40 C380,35 400,50 400,50" stroke="url(#speedGradient)" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <!-- Fill area -->
+                    <path d="M0,80 C20,75 40,60 60,55 C80,50 100,45 120,40 C140,35 160,55 180,50 C200,45 220,30 240,35 C260,40 280,60 300,55 C320,50 340,45 360,40 C380,35 400,50 400,50 L400,160 L0,160 Z" fill="url(#speedFill)" opacity="0.3"/>
+                    <!-- Dropout marker -->
+                    <circle cx="180" cy="50" r="4" fill="#f59e0b" stroke="#09090b" stroke-width="2"/>
+                    <line x1="180" y1="50" x2="180" y2="160" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+                    <defs>
+                      <linearGradient id="speedGradient" x1="0" y1="0" x2="400" y2="0">
+                        <stop offset="0%" stop-color="#06b6d4"/>
+                        <stop offset="100%" stop-color="#22d3ee"/>
+                      </linearGradient>
+                      <linearGradient id="speedFill" x1="200" y1="0" x2="200" y2="160">
+                        <stop offset="0%" stop-color="#06b6d4"/>
+                        <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <!-- Dropout label -->
+                  <div class="absolute left-[42%] top-0 px-2 py-1 rounded-md bg-amber-500/20 border border-amber-500/30 text-[9px] text-amber-300 font-medium">
+                    Dropout detected
+                  </div>
+                </div>
+
+                <!-- Time labels -->
+                <div class="flex justify-between text-[10px] text-zinc-600">
+                  <span>12:00 AM</span><span>6:00 AM</span><span>12:00 PM</span><span>6:00 PM</span><span>Now</span>
+                </div>
+
+                <!-- Mini stats -->
+                <div class="grid grid-cols-3 gap-3 mt-6 pt-6 border-t border-white/5">
+                  <div class="text-center">
+                    <p class="text-lg font-bold text-white">156</p>
+                    <p class="text-[10px] text-zinc-500">Peak Mbps</p>
+                  </div>
+                  <div class="text-center">
+                    <p class="text-lg font-bold text-white">98</p>
+                    <p class="text-[10px] text-zinc-500">Avg Mbps</p>
+                  </div>
+                  <div class="text-center">
+                    <p class="text-lg font-bold text-amber-400">1</p>
+                    <p class="text-[10px] text-zinc-500">Dropouts</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Integrations Section -->
+  <section id="integrations" class="relative py-24 lg:py-32">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <!-- Integration visual -->
+        <div class="fade-up order-2 lg:order-1">
+          <div class="relative max-w-md mx-auto">
+            <!-- Integration diagram -->
+            <div class="relative p-8 rounded-2xl border border-white/5 bg-surface-50/50">
+              <!-- StayAware center -->
+              <div class="flex justify-center mb-8">
+                <div class="w-16 h-16 rounded-2xl bg-brand-500/20 border border-brand-500/30 flex items-center justify-center logo-pulse">
+                  <i data-lucide="wifi" class="w-8 h-8 text-brand-400"></i>
+                </div>
+              </div>
+
+              <!-- Connection lines -->
+              <div class="absolute top-24 left-1/2 w-px h-8 bg-gradient-to-b from-brand-500/40 to-brand-500/10"></div>
+
+              <!-- Hostaway card -->
+              <div class="mt-8 p-5 rounded-xl bg-white/[0.03] border border-white/5">
+                <div class="flex items-center gap-4 mb-4">
+                  <div class="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center">
+                    <i data-lucide="plug" class="w-5 h-5 text-orange-400"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-white">Hostaway</p>
+                    <p class="text-[10px] text-zinc-500">Property Management System</p>
+                  </div>
+                  <div class="ml-auto px-2 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400 font-medium">
+                    Connected
+                  </div>
+                </div>
+
+                <!-- Sync items -->
+                <div class="space-y-2">
+                  <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.02]">
+                    <i data-lucide="arrow-right-left" class="w-3.5 h-3.5 text-brand-400"></i>
+                    <span class="text-xs text-zinc-400">Property list auto-sync</span>
+                    <i data-lucide="check" class="w-3 h-3 text-emerald-400 ml-auto"></i>
+                  </div>
+                  <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.02]">
+                    <i data-lucide="arrow-right-left" class="w-3.5 h-3.5 text-brand-400"></i>
+                    <span class="text-xs text-zinc-400">Guest check-in/check-out events</span>
+                    <i data-lucide="check" class="w-3 h-3 text-emerald-400 ml-auto"></i>
+                  </div>
+                  <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.02]">
+                    <i data-lucide="arrow-right-left" class="w-3.5 h-3.5 text-brand-400"></i>
+                    <span class="text-xs text-zinc-400">Automated maintenance tickets</span>
+                    <i data-lucide="check" class="w-3 h-3 text-emerald-400 ml-auto"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Integration text -->
+        <div class="order-1 lg:order-2">
+          <p class="fade-up text-sm font-medium text-brand-400 uppercase tracking-wider mb-3">Integrations</p>
+          <h2 class="fade-up delay-100 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+            Connects with <span class="gradient-text">Hostaway</span>
+          </h2>
+          <p class="fade-up delay-200 mt-5 text-zinc-400 text-lg leading-relaxed">
+            StayAware integrates directly with Hostaway, the leading PMS for short-stay rentals. Sync your properties, automate maintenance workflows, and keep everything in one place.
+          </p>
+
+          <div class="fade-up delay-300 mt-8 space-y-5">
+            <div class="flex items-start gap-4">
+              <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+                <i data-lucide="refresh-cw" class="w-4 h-4 text-brand-400"></i>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-white">Automatic Property Sync</p>
+                <p class="text-sm text-zinc-500 mt-1">New properties in Hostaway automatically appear in your StayAware dashboard. No manual setup needed.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-4">
+              <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+                <i data-lucide="ticket" class="w-4 h-4 text-brand-400"></i>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-white">Automated Maintenance Tickets</p>
+                <p class="text-sm text-zinc-500 mt-1">When an outage is detected, a maintenance ticket is automatically created in Hostaway and assigned to your team.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-4">
+              <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+                <i data-lucide="calendar-check" class="w-4 h-4 text-brand-400"></i>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-white">Guest Event Tracking</p>
+                <p class="text-sm text-zinc-500 mt-1">Know exactly when guests check in and out. Prioritize issues at properties with active guests.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="fade-up delay-400 mt-8">
+            <button onclick="showToast('📧 Contact us for custom integrations!')" class="btn-shimmer px-6 py-3 text-sm font-medium text-white bg-brand-600 hover:bg-brand-500 rounded-xl transition-all hover:shadow-lg hover:shadow-brand-500/20">
+              Request Integration
+              <i data-lucide="arrow-right" class="inline w-4 h-4 ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social Proof / Testimonials -->
+  <section class="relative py-24 lg:py-32 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-brand-500/[0.02] to-transparent"></div>
+    <div class="relative max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <p class="fade-up text-sm font-medium text-brand-400 uppercase tracking-wider mb-3">Trusted by Hosts</p>
+        <h2 class="fade-up delay-100 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+          Loved by <span class="gradient-text">property managers</span>
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="fade-up card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50">
+          <div class="flex items-center gap-1 mb-4">
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+          </div>
+          <p class="text-sm text-zinc-300 leading-relaxed mb-5">"StayAware saved me from a disaster last month. My beach property's internet went down and I was able to call the ISP before the guest even noticed. They fixed it within an hour."</p>
+          <div class="flex items-center gap-3">
+            <img src="http://static.photos/people/200x200/42" alt="Sarah M." class="w-10 h-10 rounded-full object-cover">
+            <div>
+              <p class="text-sm font-medium text-white">Sarah M.</p>
+              <p class="text-xs text-zinc-500">12 properties, Gold Coast</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="fade-up delay-100 card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50">
+          <div class="flex items-center gap-1 mb-4">
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+          </div>
+          <p class="text-sm text-zinc-300 leading-relaxed mb-5">"We manage 45 properties and Wi-Fi issues were our top support call. Since deploying StayAware, those calls dropped by 80%. The Hostaway integration is a game changer."</p>
+          <div class="flex items-center gap-3">
+            <img src="http://static.photos/people/200x200/88" alt="James K." class="w-10 h-10 rounded-full object-cover">
+            <div>
+              <p class="text-sm font-medium text-white">James K.</p>
+              <p class="text-xs text-zinc-500">45 properties, Sydney</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="fade-up delay-200 card-glow p-6 rounded-2xl border border-white/5 bg-surface-50/50">
+          <div class="flex items-center gap-1 mb-4">
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+          </div>
+          <p class="text-sm text-zinc-300 leading-relaxed mb-5">"I used the dropout data to get a credit from my ISP for repeated outages. StayAware literally paid for itself. The dashboard is beautiful and simple to use."</p>
+          <div class="flex items-center gap-3">
+            <img src="http://static.photos/people/200x200/156" alt="Elena R." class="w-10 h-10 rounded-full object-cover">
+            <div>
+              <p class="text-sm font-medium text-white">Elena R.</p>
+              <p class="text-xs text-zinc-500">8 properties, Melbourne</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logos -->
+      <div class="fade-up mt-16 pt-16 border-t border-white/5">
+        <p class="text-center text-xs text-zinc-600 uppercase tracking-widest mb-8">Trusted by property managers using</p>
+        <div class="flex flex-wrap items-center justify-center gap-x-12 gap-y-6 text-zinc-600">
+          <span class="text-lg font-semibold tracking-tight">Hostaway</span>
+          <span class="text-lg font-semibold tracking-tight">Airbnb</span>
+          <span class="text-lg font-semibold tracking-tight">Booking.com</span>
+          <span class="text-lg font-semibold tracking-tight">Vrbo</span>
+          <span class="text-lg font-semibold tracking-tight">Guesty</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="relative py-24 lg:py-32">
+    <div class="absolute inset-0 bg-gradient-to-b from-brand-500/[0.03] via-transparent to-transparent"></div>
+    <div class="relative max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <p class="fade-up text-sm font-medium text-brand-400 uppercase tracking-wider mb-3">Pricing</p>
+        <h2 class="fade-up delay-100 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+          Simple, transparent <span class="gradient-text">pricing</span>
+        </h2>
+        <p class="fade-up delay-200 mt-5 text-zinc-400 text-lg">One device per property. One monitoring subscription. No hidden fees.</p>
+
+        <!-- Billing toggle -->
+        <div class="fade-up delay-300 mt-8 inline-flex items-center gap-3 p-1 rounded-xl bg-surface-200/50 border border-white/5">
+          <button id="monthly-btn" class="px-4 py-2 text-sm font-medium rounded-lg bg-brand-600 text-white transition-all" onclick="togglePricing('monthly')">Monthly</button>
+          <button id="yearly-btn" class="px-4 py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-white transition-all" onclick="togglePricing('yearly')">
+            Yearly <span class="text-[10px] text-brand-400 font-semibold ml-1">-20%</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <!-- Starter -->
+        <div class="fade-up card-glow p-8 rounded-2xl border border-white/5 bg-surface-50/50 flex flex-col">
+          <div class="mb-6">
+            <h3 class="text-lg font-semibold text-white">Starter</h3>
+            <p class="text-sm text-zinc-500 mt-1">For hosts with 1–3 properties</p>
+          </div>
+          <div class="mb-6">
+            <div class="flex items-baseline gap-1">
+              <span class="text-4xl font-bold text-white price-value" data-monthly="9" data-yearly="7">$9</span>
+              <span class="text-sm text-zinc-500">/month</span>
+            </div>
+            <p class="text-xs text-zinc-600 mt-1">per property, billed <span class="billing-period">monthly</span></p>
+          </div>
+          <ul class="space-y-3 mb-8 flex-1">
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Up to 3 properties</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Connectivity monitoring</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Email alerts</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> 7-day history</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Basic dashboard</li>
+          </ul>
+          <button onclick="showToast('📦 Starting your order...')" class="w-full py-3 text-sm font-semibold rounded-xl border border-white/10 text-white hover:bg-white/5 transition-all">
+            Get Started
+          </button>
+        </div>
+
+        <!-- Professional (featured) -->
+        <div class="fade-up delay-100 relative card-glow p-8 rounded-2xl border border-brand-500/30 bg-surface-50/50 flex flex-col">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand-600 text-[10px] font-bold text-white uppercase tracking-wider">
+            Most Popular
+          </div>
+          <div class="mb-6">
+            <h3 class="text-lg font-semibold text-white">Professional</h3>
+            <p class="text-sm text-zinc-500 mt-1">For growing property managers</p>
+          </div>
+          <div class="mb-6">
+            <div class="flex items-baseline gap-1">
+              <span class="text-4xl font-bold text-white price-value" data-monthly="7" data-yearly="6">$7</span>
+              <span class="text-sm text-zinc-500">/month</span>
+            </div>
+            <p class="text-xs text-zinc-600 mt-1">per property, billed <span class="billing-period">monthly</span></p>
+          </div>
+          <ul class="space-y-3 mb-8 flex-1">
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Up to 25 properties</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> All monitoring features</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> SMS + Email + Push alerts</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> 90-day history & reports</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Hostaway integration</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Guest status page</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Priority support</li>
+          </ul>
+          <button onclick="showToast('📦 Starting your Professional plan order...')" class="btn-shimmer w-full py-3 text-sm font-semibold rounded-xl bg-brand-600 hover:bg-brand-500 text-white transition-all hover:shadow-lg hover:shadow-brand-500/20">
+            Get Started
+          </button>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="fade-up delay-200 card-glow p-8 rounded-2xl border border-white/5 bg-surface-50/50 flex flex-col">
+          <div class="mb-6">
+            <h3 class="text-lg font-semibold text-white">Enterprise</h3>
+            <p class="text-sm text-zinc-500 mt-1">For large-scale operators</p>
+          </div>
+          <div class="mb-6">
+            <div class="flex items-baseline gap-1">
+              <span class="text-4xl font-bold text-white">Custom</span>
+            </div>
+            <p class="text-xs text-zinc-600 mt-1">volume pricing available</p>
+          </div>
+          <ul class="space-y-3 mb-8 flex-1">
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Unlimited properties</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> All Professional features</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Custom integrations / API</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Unlimited history</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> Dedicated account manager</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> White-label dashboard</li>
+            <li class="flex items-center gap-2 text-sm text-zinc-400"><i data-lucide="check" class="w-4 h-4 text-brand-400 flex-shrink-0"></i> SLA guarantee</li>
+          </ul>
+          <button onclick="showToast('📧 Opening contact form...')" class="w-full py-3 text-sm font-semibold rounded-xl border border-white/10 text-white hover:bg-white/5 transition-all">
+            Contact Sales
+          </button>
+        </div>
+      </div>
+
+      <!-- Device pricing callout -->
+      <div class="fade-up mt-10 max-w-3xl mx-auto">
+        <div class="p-6 rounded-2xl border border-brand-500/20 bg-brand-500/5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-brand-500/20 flex items-center justify-center">
+              <i data-lucide="router" class="w-6 h-6 text-brand-400"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-white">StayAware Monitoring Device</p>
+              <p class="text-xs text-zinc-500">One-time purchase of <span class="text-brand-300 font-semibold">$60 per device</span> — required for each property</p>
+            </div>
+          </div>
+          <button onclick="showToast('📦 Adding device to cart...')" class="btn-shimmer px-6 py-2.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 rounded-lg transition-all whitespace-nowrap">
+            Order Devices
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="relative py-24 lg:py-32">
+    <div class="max-w-3xl mx-auto px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <p class="fade-up text-sm font-medium text-brand-400 uppercase tracking-wider mb-3">FAQ</p>
+        <h2 class="fade-up delay-100 text-3xl sm:text-4xl font-bold tracking-tight">
+          Common questions
+        </h2>
+      </div>
+
+      <div class="fade-up space-y-3" id="faq-container">
+        <!-- FAQ items generated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA Section -->
+  <section class="relative py-24 lg:py-32 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-brand-500/[0.05] via-brand-500/[0.08] to-brand-500/[0.02]"></div>
+    <div class="absolute inset-0 grid-pattern opacity-30"></div>
+    <div class="hero-glow top-0 left-1/2 -translate-x-1/2 -translate-y-1/3"></div>
+
+    <div class="relative max-w-4xl mx-auto px-6 lg:px-8 text-center">
+      <div class="fade-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand-500/20 bg-brand-500/5 mb-8">
+        <span class="w-1.5 h-1.5 rounded-full bg-brand-400 pulse-dot"></span>
+        <span class="text-xs font-medium text-brand-300 tracking-wide">START MONITORING TODAY</span>
+      </div>
+
+      <h2 class="fade-up delay-100 text-3xl sm:text-4xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
+        Stop losing money to<br><span class="gradient-text">bad Wi-Fi</span>
+      </h2>
+
+      <p class="fade-up delay-200 mt-6 text-zinc-400 text-lg max-w-xl mx-auto">
+        Join thousands of hosts who protect their reviews and revenue with StayAware. Order your device today and start monitoring in under 5 minutes.
+      </p>
+
+      <div class="fade-up delay-300 mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button onclick="showToast('🎉 Redirecting to order page...')" class="btn-shimmer group px-10 py-4 text-base font-semibold text-white bg-brand-600 hover:bg-brand-500 rounded-xl transition-all hover:shadow-xl hover:shadow-brand-500/25 w-full sm:w-auto">
+          Order Your Device — $60
+          <i data-lucide="arrow-right" class="inline w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform"></i>
+        </button>
+      </div>
+
+      <div class="fade-up delay-400 mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-zinc-500">
+        <span class="flex items-center gap-1.5"><i data-lucide="truck" class="w-3.5 h-3.5 text-brand-500"></i> Free worldwide shipping</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-brand-500"></i> 30-day money-back guarantee</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-brand-500"></i> Setup in under 5 minutes</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-16 lg:py-20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+        <!-- Brand -->
+        <div class="col-span-2 md:col-span-1">
+          <a href="#" class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center">
+              <i data-lucide="wifi" class="w-4 h-4 text-white"></i>
+            </div>
+            <span class="text-lg font-semibold text-white">StayAware</span>
+          </a>
+          <p class="text-sm text-zinc-500 leading-relaxed max-w-xs">Wi-Fi monitoring for short-stay properties. Know there's a problem before your guests do.</p>
+        </div>
+
+        <!-- Product -->
+        <div>
+          <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-4">Product</p>
+          <ul class="space-y-2.5">
+            <li><a href="#features" class="text-sm text-zinc-500 hover:text-white transition-colors">Features</a></li>
+            <li><a href="#pricing" class="text-sm text-zinc-500 hover:text-white transition-colors">Pricing</a></li>
+            <li><a href="#dashboard" class="text-sm text-zinc-500 hover:text-white transition-colors">Dashboard</a></li>
+            <li><a href="#integrations" class="text-sm text-zinc-500 hover:text-white transition-colors">Integrations</a></li>
+          </ul>
+        </div>
+
+        <!-- Company -->
+        <div>
+          <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-4">Company</p>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm text-zinc-500 hover:text-white transition-colors">About</a></li>
+            <li><a href="#" class="text-sm text-zinc-500 hover:text-white transition-colors">Blog</a></li>
+            <li><a href="#" class="text-sm text-zinc-500 hover:text-white transition-colors">Careers</a></li>
+            <li><a href="#" class="text-sm text-zinc-500 hover:text-white transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Support -->
+        <div>
+          <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-4">Support</p>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm text-zinc-500 hover:text-white transition-colors">Help Center</a></li>
+            <li><a href="#" class="text-sm text-zinc-500 hover:text-white transition-colors">Setup Guide</a></li>
+            <li><a href="#" class="text-sm text-zinc-500 hover:text-white transition-colors">Status Page</a></li>
+            <li><a href="#" class="text-sm text-zinc-500 hover:text-white transition-colors">API Docs</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-white/5">
+        <p class="text-xs text-zinc-600">© 2025 StayAware. All rights reserved.</p>
+        <div class="flex items-center gap-5">
+          <a href="#" class="text-zinc-600 hover:text-white transition-colors"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+          <a href="#" class="text-zinc-600 hover:text-white transition-colors"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
+          <a href="#" class="text-zinc-600 hover:text-white transition-colors"><i data-lucide="github" class="w-4 h-4"></i></a>
+          <a href="#" class="text-zinc-600 hover:text-white transition-colors"><i data-lucide="mail" class="w-4 h-4"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // ============ PROPERTY LIST DATA ============
+    const properties = [
+      { name: 'Ocean View Villa', status: 'Online', speed: '156 Mbps', signal: 95, statusColor: 'emerald' },
+      { name: 'Downtown Loft', status: 'Online', speed: '98 Mbps', signal: 82, statusColor: 'emerald' },
+      { name: 'Mountain Cabin', status: 'Slow', speed: '24 Mbps', signal: 45, statusColor: 'amber' },
+      { name: 'Harbor Apartment', status: 'Online', speed: '142 Mbps', signal: 91, statusColor: 'emerald' },
+      { name: 'Lakeside Retreat', status: 'Online', speed: '87 Mbps', signal: 76, statusColor: 'emerald' },
+      { name: 'City Center Studio', status: 'Offline', speed: '—', signal: 0, statusColor: 'red' },
+    ];
+
+    const propertyList = document.getElementById('property-list');
+    properties.forEach(p => {
+      const statusDot = p.statusColor === 'emerald' ? 'bg-emerald-400' : p.statusColor === 'amber' ? 'bg-amber-400' : 'bg-red-400';
+      const statusText = p.statusColor === 'emerald' ? 'text-emerald-400' : p.statusColor === 'amber' ? 'text-amber-400' : 'text-red-400';
+      const signalBarColor = p.signal > 70 ? 'bg-brand-400' : p.signal > 40 ? 'bg-amber-400' : 'bg-red-400';
+
+      propertyList.innerHTML += `
+        <div class="grid grid-cols-4 gap-4 px-4 py-3 border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full ${statusDot} flex-shrink-0"></span>
+            <span class="text-xs text-white truncate">${p.name}</span>
+          </div>
+          <span class="hidden sm:block text-xs ${statusText}">${p.status}</span>
+          <span class="hidden sm:block text-xs text-zinc-400">${p.speed}</span>
+          <div class="flex items-center justify-end gap-1">
+            <div class="w-12 h-1.5 rounded-full bg-white/5 overflow-hidden">
+              <div class="h-full rounded-full ${signalBarColor}" style="width: ${p.signal}%"></div>
+            </div>
+            <span class="text-[10px] text-zinc-500 w-7 text-right">${p.signal}%</span>
+          </div>
+        </div>
+      `;
+    });
+
+    // ============ FAQ DATA ============
+    const faqs = [
+      {
+        q: 'How does the StayAware device work?',
+        a: 'The device plugs into any standard power outlet at your property and connects to your Wi-Fi network. It continuously runs speed tests, monitors connectivity, measures latency, and tracks signal strength. All data is sent securely to your cloud dashboard via an encrypted connection.'
+      },
+      {
+        q: 'Does the device need to be connected to the guest Wi-Fi?',
+        a: 'Yes, the device monitors the same Wi-Fi network your guests use. This ensures you\'re seeing the exact same internet experience your guests have. You can set it up on the same network with a separate VLAN if preferred.'
+      },
+      {
+        q: 'Will the device affect my guests\' internet speed?',
+        a: 'Not at all. The device uses minimal bandwidth for its monitoring tests — less than 0.1% of a typical connection\'s capacity. Your guests will never notice it\'s there.'
+      },
+      {
+        q: 'How quickly will I be notified of an outage?',
+        a: 'Typically within 60 seconds of an outage being detected. You can configure alerts for SMS, email, and push notifications. You can also set custom thresholds for speed, latency, and signal strength.'
+      },
+      {
+        q: 'Does StayAware work with any internet service provider?',
+        a: 'Yes! StayAware is completely ISP-agnostic. It works with any provider — cable, fiber, DSL, satellite, or fixed wireless. The device monitors the connection regardless of who provides it.'
+      },
+      {
+        q: 'How does the Hostaway integration work?',
+        a: 'Once connected, StayAware automatically syncs your property list from Hostaway. When an internet issue is detected, StayAware can automatically create a maintenance ticket in Hostaway and assign it to the appropriate team member. Guest check-in/check-out data is also synced so you can prioritize issues at properties with active guests.'
+      },
+      {
+        q: 'What\'s the return policy?',
+        a: 'We offer a 30-day money-back guarantee on both the device and your subscription. If StayAware isn\'t right for you, return the device for a full refund — no questions asked.'
+      },
+    ];
+
+    const faqContainer = document.getElementById('faq-container');
+    faqs.forEach((faq, i) => {
+      faqContainer.innerHTML += `
+        <div class="faq-item rounded-xl border border-white/5 bg-surface-50/50 overflow-hidden">
+          <button class="faq-toggle w-full flex items-center justify-between px-6 py-5 text-left hover:bg-white/[0.02] transition-colors" onclick="toggleFaq(this)">
+            <span class="text-sm font-medium text-white pr-4">${faq.q}</span>
+            <i data-lucide="plus" class="faq-icon w-4 h-4 text-zinc-500 flex-shrink-0 transition-transform duration-300"></i>
+          </button>
+          <div class="faq-answer max-h-0 overflow-hidden transition-all duration-300">
+            <div class="px-6 pb-5 text-sm text-zinc-400 leading-relaxed">${faq.a}</div>
+          </div>
+        </div>
+      `;
+    });
+
+    // Re-create icons for dynamically added elements
+    lucide.createIcons();
+
+    // ============ FAQ TOGGLE ============
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const answer = item.querySelector('.faq-answer');
+      const icon = item.querySelector('.faq-icon');
+      const isOpen = answer.style.maxHeight && answer.style.maxHeight !== '0px';
+
+      // Close all
+      document.querySelectorAll('.faq-answer').forEach(a => a.style.maxHeight = '0px');
+      document.querySelectorAll('.faq-icon').forEach(i => i.style.transform = 'rotate(0deg)');
+
+      if (!isOpen) {
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+        icon.style.transform = 'rotate(45deg)';
+      }
+    }
+
+    // ============ PRICING TOGGLE ============
+    function togglePricing(period) {
+      const monthlyBtn = document.getElementById('monthly-btn');
+      const yearlyBtn = document.getElementById('yearly-btn');
+      const priceValues = document.querySelectorAll('.price-value');
+      const billingPeriods = document.querySelectorAll('.billing-period');
+
+      if (period === 'monthly') {
+        monthlyBtn.className = 'px-4 py-2 text-sm font-medium rounded-lg bg-brand-600 text-white transition-all';
+        yearlyBtn.className = 'px-4 py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-white transition-all';
+        priceValues.forEach(el => el.textContent = `$${el.dataset.monthly}`);
+        billingPeriods.forEach(el => el.textContent = 'monthly');
+      } else {
+        yearlyBtn.className = 'px-4 py-2 text-sm font-medium rounded-lg bg-brand-600 text-white transition-all';
+        monthlyBtn.className = 'px-4 py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-white transition-all';
+        priceValues.forEach(el => el.textContent = `$${el.dataset.yearly}`);
+        billingPeriods.forEach(el => el.textContent = 'yearly');
+      }
+    }
+
+    // ============ MOBILE MENU ============
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileOverlay = document.getElementById('mobile-overlay');
+    const mobileMenuClose = document.getElementById('mobile-menu-close');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.add('open');
+      mobileOverlay.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    });
+
+    mobileMenuClose.addEventListener('click', closeMobileMenu);
+
+    function closeMobileMenu() {
+      mobileMenu.classList.remove('open');
+      mobileOverlay.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // Close mobile menu on link click
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', closeMobileMenu);
+    });
+
+    // ============ NAVBAR SCROLL ============
+    const navbar = document.getElementById('navbar');
+    let lastScroll = 0;
+
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.scrollY;
+
+      if (currentScroll > 80) {
+        navbar.style.background = 'rgba(9,9,11,0.8)';
+        navbar.style.backdropFilter = 'blur(12px)';
+        navbar.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+      } else {
+        navbar.style.background = 'transparent';
+        navbar.style.backdropFilter = 'none';
+        navbar.style.borderBottom = 'none';
+      }
+
+      lastScroll = currentScroll;
+    });
+
+    // ============ SCROLL ANIMATIONS ============
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px 0px -60px 0px',
+      threshold: 0.1,
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // ============ CARD GLOW EFFECT ============
+    document.querySelectorAll('.card-glow').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width * 100);
+        const y = ((e.clientY - rect.top) / rect.height * 100);
+        card.style.setProperty('--mouse-x', x + '%');
+        card.style.setProperty('--mouse-y', y + '%');
+      });
+    });
+
+    // ============ TOAST NOTIFICATION ============
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast flex items-center gap-3 px-5 py-3 rounded-xl bg-surface-200 border border-white/10 shadow-2xl max-w-sm';
+      toast.innerHTML = `
+        <span class="text-sm text-white">${message}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 4000);
+    }
+
+    // ============ SMOOTH SCROLL ============
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          const offset = 80;
+          const targetPosition = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
